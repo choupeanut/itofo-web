@@ -1,0 +1,27 @@
+x-py: &py
+  image: python:3.12-slim
+  working_dir: /app
+  user: "${UID:-1000}:${GID:-1000}"
+  restart: unless-stopped
+  environment:
+    TZ: Asia/Taipei
+
+services:
+  sync:
+    <<: *py
+    volumes:
+      - .:/app
+    env_file: .env
+    command: sh -c 'while :; do python sync.py; python immich.py; sleep 600; done'
+
+  web:
+    <<: *py
+    # host network so serve.py sees real client IPs; it only answers 192.168.0.0/16 + localhost
+    network_mode: host
+    volumes:
+      - ./site:/app/site:ro
+      - ./serve.py:/app/serve.py:ro
+    environment:
+      TZ: Asia/Taipei
+      WEB_PORT: ${WEB_PORT:-8091}
+    command: python serve.py

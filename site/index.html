@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寶貝的托育紀錄</title>
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--fg:#2b2b2b;--mute:#777;--line:#e6e1da;--acc:#e07a5f;--sum:#fdf1ea}
+@media(prefers-color-scheme:dark){:root{--bg:#161616;--card:#222;--fg:#eee;--mute:#999;--line:#333;--acc:#f0997f;--sum:#2b2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+header.top{display:flex;gap:14px;align-items:center;padding:12px 16px;max-width:1500px;margin:auto;flex-wrap:wrap}
+.tr{margin-left:auto;display:flex;gap:8px;align-items:center}
+#q{width:260px;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px}
+.ntf{position:relative}
+#bell{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;white-space:nowrap}
+#bell.has{background:var(--acc);border-color:var(--acc);color:#fff}
+.bn{background:#fff;color:var(--acc);border-radius:99px;font-size:.75rem;font-weight:700;padding:0 6px;margin-left:6px}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:16;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px #0003;width:min(440px,92vw);max-height:70vh;overflow:auto}
+.pop h3{margin:2px 0 6px;font-size:.95rem}
+.pop .an{border-bottom:1px solid var(--line);padding:6px 0}
+.pop .an>summary{cursor:pointer;font-size:.9rem}
+.pop .old{margin-top:8px}.pop .old>summary{cursor:pointer;color:var(--mute);font-size:.85rem}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;max-width:1500px;margin:auto;padding:0 16px;border-top:1px solid var(--line)}
+.lside{position:sticky;top:0;align-self:start;padding-top:12px}
+.totop{margin-top:10px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px}
+/* daily header: stats, attendance box, poop stamp */
+.dh{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-bottom:8px}
+.dh .sum{flex:1;margin:0;align-content:center}
+.att{display:flex;flex-direction:column;justify-content:center;gap:2px;background:#4caf5018;border:1px solid #4caf5055;border-radius:12px;padding:6px 14px;font-size:.9rem;white-space:nowrap}
+.stamp{flex:none;width:66px;height:66px;border-radius:50%;border:3px double #a0522d;color:#a0522d;background:#fff4e0;display:grid;place-items:center;align-content:center;transform:rotate(-12deg);font-weight:800;line-height:1.05;box-shadow:inset 0 0 0 3px #fff4e0,inset 0 0 0 4px #a0522d66;margin-right:4px}
+.stamp span{font-size:1.7rem}.stamp b{font-size:.8rem}
+#photo{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}
+h1{margin:0;font-size:1.4rem}
+.mute{color:var(--mute);font-size:.85rem}
+nav{border-bottom:1px solid var(--line)}
+.bar{max-width:1200px;margin:auto;padding:8px 16px}
+.tabs{display:flex;gap:8px}
+.tabs button,.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 14px}
+.tabs button{padding:6px 18px}
+[aria-pressed=true],[aria-selected=true]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.row2{display:flex;gap:8px;margin-top:8px;align-items:center}
+/* jump-to-date calendar: days with records are buttons, a dot marks days with photos */
+#calb{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;white-space:nowrap}
+#cal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+#cal[hidden]{display:block} /* always shown in the left column on wide screens */
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .lside{position:relative;padding-top:8px}
+  #calb{display:inline-block}
+  #cal{position:absolute;left:0;top:calc(100% + 4px);z-index:15;width:292px;box-shadow:0 8px 24px #0003}
+  #cal[hidden]{display:none}
+  .totop{position:fixed;right:14px;bottom:14px;width:auto;margin:0;z-index:12;box-shadow:0 4px 14px #0003}
+  .tr{width:100%;margin-left:0}#q{flex:1;width:auto}
+}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ch button{border:0;background:none;width:40px;height:40px;font-size:1.3rem;border-radius:8px}
+.ch button:disabled{opacity:.25;cursor:default}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cw{font-size:.75rem;color:var(--mute)}
+.cg button,.cg .no{height:36px;display:grid;place-items:center;border-radius:8px;position:relative}
+.cg button{border:0;background:var(--sum);font-weight:600}
+.cg button:hover{outline:2px solid var(--acc)}
+.cg button.pic::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
+.cg button.on{background:var(--acc);color:#fff}.cg button.on::after{background:#fff}
+.cg .no{color:var(--mute);opacity:.45}
+.row2 input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+main{min-width:0;padding:8px 0 60px}
+.day{position:sticky;top:0;z-index:3;background:var(--bg);margin:0;padding:12px 0 6px;font-size:1.05rem}
+.more>summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:4px 2px 10px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 16px;background:var(--sum);border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:8px}
+.ev{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:4px solid var(--c,#999)}
+.ev.hl{outline:3px solid var(--acc)}
+.t{color:var(--mute);font-variant-numeric:tabular-nums;width:3rem;flex:none}
+.b{flex:1;min-width:0}
+.lab{font-weight:600}
+.chips span{display:inline-block;background:var(--bg);border-radius:6px;padding:0 8px;margin:2px 4px 2px 0;font-size:.85rem}
+.txt{white-space:pre-wrap;word-break:break-word;margin-top:4px}
+.txt.cl{max-height:4.8em;overflow:hidden}
+.more{background:none;border:0;color:var(--acc);padding:0}
+.th{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.th button,.g button{padding:0;border:0;background:none}
+.th img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}
+.by{font-size:.78rem;color:var(--mute);margin-top:4px}
+.badge{background:var(--acc);color:#fff;border-radius:4px;padding:0 5px;font-size:.7rem;margin-left:4px}
+.mon{position:sticky;top:0;background:var(--bg);margin:0;padding:12px 0 6px;z-index:3}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px}
+.g img,.g video{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:4px}
+.msg{text-align:center;color:var(--mute);padding:40px 0}
+#lb{position:fixed;inset:0;background:#000e;z-index:20;display:none;flex-direction:column;color:#fff}
+#lb.on{display:flex}
+#lbm{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#lbm img,#lbm video{max-width:100%;max-height:100%;object-fit:contain}
+#lbi{padding:10px 16px;max-height:30vh;overflow:auto;background:#000a;font-size:.9rem}
+#lbi pre{margin:4px 0;white-space:pre-wrap;font:inherit}
+#lb .x,#lb .nv{position:absolute;background:#0008;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:1.3rem}
+#lb .x{top:10px;right:10px}#lb .nv{top:40%}#lb .pv{left:8px}#lb .nx{right:8px}
+#lbi a{color:#ffb4a0}
+/* day = photos first (big), report/activity text beside them, then a horizontal timeline of short ticks */
+.dy{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:8px}
+.dy.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.dy{grid-template-columns:minmax(0,1fr)}}
+.ph{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;grid-auto-rows:calc((100cqw - 12px)/4)}
+.phw{container-type:inline-size;min-width:0}
+.ph button{padding:0;border:0;background:none;position:relative;min-height:0}
+.ph button:first-child{grid-column:span 2;grid-row:span 2}
+.ph img,.ph video{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.ph .vid{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:.7rem;border-radius:4px;padding:0 4px}
+@media(max-width:600px){.ph{grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100cqw - 8px)/3)}}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:.9rem}
+.note h3{margin:0 0 2px;font-size:.9rem}
+.tl{display:flex;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}
+.tk{flex:none;width:78px;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;scroll-snap-align:start;background:linear-gradient(var(--line),var(--line)) 0 35px/100% 2px no-repeat}
+.tk:first-child{background-position:39px 35px;background-size:50% 2px}.tk:last-child{background-size:50% 2px}.tk:only-child{background:none}
+.tk .tm{line-height:20px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tk .ic{width:28px;height:28px;border-radius:50%;background:var(--card);border:2px solid var(--c);display:grid;place-items:center;font-size:.85rem}
+.tk .br{max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk[aria-expanded=true] .ic{background:var(--c)}
+.tk.hl .ic{outline:3px solid var(--acc)}
+.tip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem;margin-bottom:8px}
+.txt a{color:var(--acc);word-break:break-all}
+.txt img.inl{display:block;max-width:240px;border-radius:8px;margin:6px 0}
+.file{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;margin:4px 0;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <img id="photo" alt="寶寶照片" hidden>
+  <div><h1 id="name">載入中…</h1><div class="mute" id="meta"></div><div class="mute" id="upd"></div></div>
+  <div class="tr">
+    <div class="ntf"><button id="bell" aria-expanded="false" aria-controls="ntfp">🔔 公告<span id="bn" class="bn" hidden></span></button><div id="ntfp" class="pop" role="dialog" aria-label="公告" hidden></div></div>
+    <input type="search" id="q" placeholder="搜尋內容…" aria-label="搜尋">
+  </div>
+</header>
+<div class="layout">
+  <aside class="lside">
+    <button id="calb" aria-expanded="false" aria-controls="cal">📅 跳到日期</button>
+    <div id="cal" role="group" aria-label="選擇日期" hidden></div>
+    <button id="totop" class="totop">⬆ 回到最上方</button>
+  </aside>
+  <main id="main"><div class="msg">載入中…</div></main>
+</div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="照片檢視">
+  <button class="x" aria-label="關閉">✕</button>
+  <button class="nv pv" aria-label="上一張">‹</button>
+  <button class="nv nx" aria-label="下一張">›</button>
+  <div id="lbm"></div><div id="lbi"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), main=$('#main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const META={0:['🏫','#4caf50'],1:['🏠','#4caf50'],4:['🍼','#42a5f5'],11:['🧷','#ffb300'],10:['💩','#8d6e63'],39:['💩','#8d6e63'],14:['😴','#7e57c2'],15:['🌞','#7e57c2'],29:['🌡️','#ef5350'],28:['📷','#ec407a'],34:['🎬','#ec407a'],12:['🎨','#26a69a'],48:['📋','#e07a5f'],32:['📢','#78909c'],27:['📝','#78909c'],7:['🥣','#ff7043'],8:['🍚','#ff7043'],9:['🍲','#ff7043'],46:['🍪','#ff7043'],33:['🍪','#ff7043'],6:['🥄','#ff7043'],5:['💧','#42a5f5'],19:['💊','#ab47bc'],30:['🗓️','#78909c'],42:['🗓️','#78909c']};
+const meta=t=>META[t]||['🔹','#999'];
+const ANN=32;                 // announcements: bell panel at the top right, not in the daily timeline
+const SIDE=[48,12];          // report, activity: one each per day, shown beside the rows
+const WD='日一二三四五六';
+let S={q:'',d:'',e:0}, CM='', D, EV=[], byDay=new Map(), io;
+
+// ---- state <-> hash
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));S={q:p.get('q')||'',d:p.get('d')||'',e:+p.get('e')||0}}
+function writeHash(){const p=new URLSearchParams();if(S.q)p.set('q',S.q);if(S.d)p.set('d',S.d);if(S.e)p.set('e',S.e);history.replaceState(null,'','#'+p)}
+function set(o,keep){Object.assign(S,o);writeHash();render(keep)}
+
+// ---- helpers
+const day=e=>e.time.slice(0,10);
+const dayTitle=k=>{const[y,m,d]=k.split('-').map(Number);return `${m}月${d}日（週${WD[new Date(y,m-1,d).getDay()]}）`};
+const num=s=>parseFloat(String(s).match(/-?\d+(\.\d+)?/)?.[0]);
+const hm=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分`;
+function age(b){const n=new Date(),[y,m,d]=b.split('-').map(Number);let mo=(n.getFullYear()-y)*12+n.getMonth()+1-m,dd=n.getDate()-d;if(dd<0){mo--;dd+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}return mo>=12?`${Math.floor(mo/12)} 歲 ${mo%12} 個月`:`${mo} 個月 ${dd} 天`}
+function sleepMin(e){const v=Object.values(e.details||{}).join(' ');const t=[...v.matchAll(/(\d{1,2}):(\d{2})/g)];if(t.length>=2){const a=t[0][1]*60+ +t[0][2],b=t[1][1]*60+ +t[1][2];return(b-a+1440)%1440}const h=v.match(/(\d+)\s*小時/),m=v.match(/(\d+)\s*分/);return h||m?(h?h[1]*60:0)+(m?+m[1]:0):0}
+function summary(es){
+  const by=t=>es.filter(e=>[].concat(t).includes(e.type)), o=[];
+  const ml=by(4).reduce((s,e)=>s+(num(e.details?.['奶量'])||0),0);if(by(4).length)o.push(`🍼 喝奶 ${ml} ml`);
+  if(by(11).length)o.push(`🧷 尿布 ${by(11).length} 次`);
+  const sl=by(14).reduce((s,e)=>s+sleepMin(e),0);if(sl)o.push(`😴 睡眠 ${hm(sl)}`);
+  const tp=by(29).flatMap(e=>Object.values(e.details||{}).map(num)).filter(x=>x>30&&x<45);if(tp.length){const a=Math.min(...tp),b=Math.max(...tp);o.push(`🌡️ 體溫 ${a===b?a:a+'–'+b} °C`)}
+  const t=x=>by(x).map(e=>e.time.slice(11,16)).sort();
+  const att=t(0).length||t(1).length?`<div class="att">${t(0).length?`<span>🏫 入園 <b>${t(0)[0]}</b></span>`:''}${t(1).length?`<span>🏠 離園 <b>${t(1).pop()}</b></span>`:''}</div>`:'';
+  const pn=by([10,39]).length, stamp=pn?`<div class="stamp" title="大便 ${pn} 次" aria-label="大便 ${pn} 次"><span>💩</span><b>×${pn}</b></div>`:'';
+  return o.length||att||stamp?`<div class="dh">${o.length?`<div class="sum">${o.map(x=>`<span>${x}</span>`).join('')}</div>`:''}${att}${stamp}</div>`:'';
+}
+const isVid=p=>/\.(mp4|mov|webm)$/i.test(p);
+const isPic=p=>/\.(jpe?g|png|gif|webp|heic|mp4|mov|webm)$/i.test(p);
+// escaped text with URLs as links; itofoo attachments (which need a login) point at the copy sync downloaded
+function linkify(e){return esc(e.text).replace(/https?:\/\/[^\s<]+/g,u=>{
+  u=u.replace(/[)\]）。，,.!！]+$/,'');const loc=(e.media||[]).find(m=>m.endsWith('/'+u.split('/').pop()));
+  if(loc&&/\.pdf$/i.test(loc))return`<a class="file" href="${loc}" target="_blank" rel="noopener">📄 開啟附件 PDF</a>`;
+  if(loc&&isPic(loc)&&!isVid(loc))return`<a href="${loc}" target="_blank" rel="noopener"><img class="inl" src="${loc}" loading="lazy" alt="公告附件圖片"></a>`;
+  return`<a href="${loc||u}" target="_blank" rel="noopener">${loc?'開啟附件':u}</a>`})}
+const textBlock=e=>{const L=e.text.length>140||e.text.split('\n').length>4;return`<div class="txt${L?' cl':''}">${linkify(e)}</div>${L?'<button class="more" aria-expanded="false">展開</button>':''}`};
+
+// ---- filtering
+function filtered(){const q=S.q.trim().toLowerCase();
+  return EV.filter(e=>(!q||(e.label+' '+e.text+' '+Object.entries(e.details||{}).flat().join(' ')).toLowerCase().includes(q)))}
+
+// ---- rendering
+// short text under a tick
+function brief(e){const d=e.details||{},ok=v=>v&&v!=='正常';switch(e.type){
+  case 4:return d['奶量']||'喝奶';case 14:return d['開始']&&d['結束']?`${d['開始']}–${d['結束']}`:'睡覺';
+  case 29:return(d['體溫']||'體溫').replace(' °C','°');case 13:return d['情緒']||'情緒';
+  case 11:return'尿布'+(ok(d['狀況'])?'・'+d['狀況']:'');case 10:case 39:return'大便'+(ok(d['狀態'])?'・'+d['狀態']:'')}
+  return e.label}
+const tick=e=>{const[em,c]=meta(e.type);return`<button class="tk" id="e${e.id}" data-tk="${e.id}" style="--c:${c}" aria-expanded="false" title="${esc(e.label+' '+brief(e))}"><span class="tm">${e.time.slice(11,16)}</span><span class="ic">${em}</span><span class="br">${esc(brief(e))}</span></button>`};
+const tipHtml=e=>`<b>${e.time.slice(11,16)} ${meta(e.type)[0]} ${esc(e.label)}</b>${Object.keys(e.details||{}).length?`<div class="chips">${Object.entries(e.details).map(([k,v])=>`<span>${esc(k)}：${esc(v)}</span>`).join('')}</div>`:''}${e.text?`<div class="txt">${linkify(e)}</div>`:''}<div class="by">${esc(e.author)}${e.isteacher?'<span class="badge">老師</span>':''}</div>`;
+// one day: photos (main) + report/activity (secondary) + horizontal timeline
+function dayHtml(k,es){const all=byDay.get(k)||[],pics=dayPics(k),notes=SIDE.flatMap(t=>all.filter(e=>e.type===t&&e.text)),ticks=es.filter(e=>!SIDE.includes(e.type)&&e.type!==ANN).reverse();
+  const ph=pics.length?`<div class="phw"><div class="ph">${pics.map(({m,e},i)=>`<button data-day="${k}" data-i="${i}" aria-label="檢視照片 ${i+1}">${isVid(m)?`<video src="${esc(m)}#t=0.1" preload="metadata" muted></video><span class="vid">影片</span>`:`<img src="${esc(m)}" loading="lazy" alt="${esc(e.label)} ${e.time.slice(11,16)}">`}</button>`).join('')}</div></div>`:'';
+  const nt=notes.length?`<div>${notes.map(e=>{const[em,c]=meta(e.type);return`<div class="note" id="e${e.id}" style="--c:${c}"><h3>${em} ${esc(e.label)} <span class="mute">${e.time.slice(11,16)}・${esc(e.author)}</span></h3>${textBlock(e)}</div>`}).join('')}</div>`:'';
+  return`<section data-d="${k}"><h2 class="day">${dayTitle(k)}</h2>${summary(all)}${ph||nt?`<div class="dy${ph&&nt?'':' solo'}">${ph}${nt}</div>`:''}${ticks.length?`<div class="tl">${ticks.map(tick).join('')}</div><div class="tip" hidden></div>`:''}</section>`}
+const dayPics=k=>(byDay.get(k)||[]).slice().reverse().flatMap(e=>(e.media||[]).filter(isPic).map(m=>({m,e})));
+
+function render(keep){
+  io?.disconnect();
+  $('#q').value=S.q;
+  if(!EV.length){main.innerHTML='<div class="msg">還沒有任何紀錄。</div>';return}
+  const fe=filtered();
+  if(!fe.length){main.innerHTML='<div class="msg">沒有符合條件的紀錄。<br><button class="chip" id="clr">清除篩選</button></div>';return}
+  const g=new Map();fe.forEach(e=>{const k=day(e);(g.get(k)||g.set(k,[]).get(k)).push(e)});
+  const days=[...g.keys()];let n=0;main.innerHTML='';
+  let target=S.d&&days.find(k=>k<=S.d)||null; if(S.e){const ev=EV.find(e=>e.id===S.e);if(ev)target=day(ev)}
+  const step=()=>{const html=days.slice(n,n+14).map(k=>dayHtml(k,g.get(k))).join('');
+    n+=14;main.insertAdjacentHTML('beforeend',html);return n<days.length};
+  step();
+  if(target)while(!main.querySelector(`[data-d="${target}"]`)&&n<days.length)step();
+  observe(step);
+  if(target&&!keep){const el=S.e&&$('#e'+S.e)||main.querySelector(`[data-d="${target}"]`);el?.scrollIntoView({block:'start'});if(S.e){el?.classList.add('hl');S.e=0;writeHash()}}
+}
+function observe(fn){const s=document.createElement('div');s.style.height='1px';main.append(s);
+  io=new IntersectionObserver(es=>{if(es[0].isIntersecting){const r=fn();main.append(s);if(!r)io.disconnect()}},{rootMargin:'800px'});io.observe(s)}
+
+// ---- lightbox
+let LB=[],li=0,opener=null;
+function lbShow(i){li=(i+LB.length)%LB.length;const{m,e}=LB[li];
+  $('#lbm').innerHTML=isVid(m)?`<video src="${esc(m)}" controls autoplay></video>`:`<img src="${esc(m)}" alt="${esc(e.label)}">`;
+  $('#lbi').innerHTML=`<b>${e.time.slice(0,10)} ${e.time.slice(11,16)}　${esc(e.label)}</b> <span class="mute">${li+1}/${LB.length}</span>`}
+function lbOpen(list,i){opener=document.activeElement;LB=list;$('#lb').classList.add('on');lbShow(i);$('#lb .x').focus()}
+function lbClose(){$('#lb').classList.remove('on');$('#lbm').innerHTML='';opener?.focus()}
+
+// ---- events
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,a');if(!t)return;
+  if(t.dataset.tk){const sec=t.closest('section'),tip=sec.querySelector('.tip'),on=t.getAttribute('aria-expanded')==='true';
+    sec.querySelectorAll('.tk').forEach(x=>x.setAttribute('aria-expanded','false'));tip.hidden=on;
+    if(!on){t.setAttribute('aria-expanded','true');tip.innerHTML=tipHtml(EV.find(x=>x.id==t.dataset.tk))}}
+  else if(t.id==='bell'){const o=$('#ntfp').hidden;$('#ntfp').hidden=!o;t.setAttribute('aria-expanded',o)}
+  else if(t.id==='totop')scrollTo({top:0,behavior:'smooth'});
+  else if(t.id==='calb'){const o=$('#cal').hidden;$('#cal').hidden=!o;t.setAttribute('aria-expanded',o);if(o){CM=(S.d||[...byDay.keys()][0]).slice(0,7);cal()}}
+  else if(t.dataset.cm){CM=t.dataset.cm;cal()}
+  else if(t.dataset.jd){calClose();set({d:t.dataset.jd,e:0});cal()}
+  else if(t.id==='clr')set({q:'',d:''});
+  else if(t.classList.contains('more')){const x=t.previousElementSibling.classList.toggle('cl');t.textContent=x?'展開':'收合';t.setAttribute('aria-expanded',!x)}
+  else if(t.dataset.day)lbOpen(dayPics(t.dataset.day),+t.dataset.i);
+  else if(t.classList.contains('x'))lbClose();
+  else if(t.classList.contains('pv'))lbShow(li-1);
+  else if(t.classList.contains('nx'))lbShow(li+1);
+});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>set({q:e.target.value,d:''}),250)});
+// month calendar; only months with records are reachable
+function cal(){const[y,m]=CM.split('-').map(Number),pad=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
+  const ms=[...new Set([...byDay.keys()].map(k=>k.slice(0,7)))].sort(),i=ms.indexOf(CM);
+  let h=`<div class="ch"><button data-cm="${ms[i-1]||''}"${i>0?'':' disabled'} aria-label="上個月">‹</button><b>${y} 年 ${m} 月</b><button data-cm="${ms[i+1]||''}"${i>=0&&i<ms.length-1?'':' disabled'} aria-label="下個月">›</button></div><div class="cg">${[...WD].map(w=>`<span class="cw">${w}</span>`).join('')}${'<span></span>'.repeat(pad)}`;
+  for(let d=1;d<=n;d++){const k=`${CM}-${String(d).padStart(2,'0')}`,es=byDay.get(k);
+    h+=es?`<button data-jd="${k}" class="${es.some(e=>e.media?.some(isPic))?'pic':''}${k===S.d?' on':''}" aria-label="${m}月${d}日">${d}</button>`:`<span class="no">${d}</span>`}
+  $('#cal').innerHTML=h+'</div>'}
+function calClose(){$('#cal').hidden=true;$('#calb').setAttribute('aria-expanded','false')}
+document.addEventListener('pointerdown',e=>{if(!$('#cal').hidden&&!e.target.closest('.lside'))calClose();if(!$('#ntfp').hidden&&!e.target.closest('.ntf')){$('#ntfp').hidden=true;$('#bell').setAttribute('aria-expanded','false')}});
+// bell panel: announcements of the last 3 days, older ones folded below
+function notices(){const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,cut=ymd(new Date(Date.now()-2*864e5));
+  const all=EV.filter(e=>e.type===ANN),rec=all.filter(e=>day(e)>=cut),old=all.filter(e=>day(e)<cut);
+  const item=e=>`<details class="an"><summary><span class="mute">${e.time.slice(5,10).replace('-','/')} ${e.time.slice(11,16)}</span> ${esc((e.text.split('\n').find(Boolean)||e.label).slice(0,40))}</summary><div class="txt">${linkify(e)}</div></details>`;
+  $('#ntfp').innerHTML=`<h3>近三日公告</h3>${rec.length?rec.map(item).join(''):'<div class="mute">近三日沒有公告。</div>'}${old.length?`<details class="old"><summary>更早的公告（${old.length}）</summary>${old.map(item).join('')}</details>`:''}`;
+  $('#bn').textContent=rec.length;$('#bn').hidden=!rec.length;$('#bell').classList.toggle('has',rec.length>0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ntfp').hidden){$('#ntfp').hidden=true;$('#bell').focus();return}if(e.key==='Escape'&&!$('#cal').hidden){calClose();$('#calb').focus();return}if(!$('#lb').classList.contains('on'))return;
+  if(e.key==='Escape')lbClose();else if(e.key==='ArrowLeft')lbShow(li-1);else if(e.key==='ArrowRight')lbShow(li+1);
+  else if(e.key==='Tab'){const f=[...$('#lb').querySelectorAll('button,a')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+let sx=0;$('#lb').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+$('#lb').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)lbShow(li+(dx<0?1:-1))});
+addEventListener('hashchange',()=>{readHash();render()});
+
+// ---- boot
+fetch('data/events.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  D=j;EV=(j.events||[]).slice().sort((a,b)=>b.utc-a.utc);
+  EV.forEach(e=>{const k=day(e);(byDay.get(k)||byDay.set(k,[]).get(k)).push(e)});
+  const b=(j.babies||[])[0]||{};document.title=(b.name||'寶貝')+'的托育紀錄';
+  $('#name').textContent=b.name||'寶貝';
+  $('#meta').textContent=[b.school,b.class,b.born&&age(b.born)].filter(Boolean).join('・');
+  if(b.photo){$('#photo').src=b.photo;$('#photo').alt=b.name+'的照片';$('#photo').hidden=false}
+  $('#upd').textContent=j.generated?'最後更新 '+new Date(j.generated).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  readHash();render();notices();CM=(S.d||[...byDay.keys()][0]).slice(0,7);cal();
+}).catch(()=>{$('#name').textContent='無法載入';main.innerHTML='<div class="msg">讀不到 data/events.json。<br>尚未同步，請先執行 sync.py</div>'});
+</script>
+</body>
+</html>

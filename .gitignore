@@ -1,0 +1,5 @@
+.env
+data/
+site/data/
+*.local.md
+__pycache__/
