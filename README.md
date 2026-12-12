@@ -18,8 +18,13 @@
 
 想直接看自己孩子最近一週的紀錄，又不想架同步服務：
 
+**Windows 免安裝：** 到 [Releases](https://github.com/choupeanut/itofo-web/releases/latest) 下載 `itofo-live.exe`，雙擊執行，瀏覽器會自動打開登入頁；關掉黑色視窗就結束並清除。
+（exe 沒有數位簽章，Windows 可能跳出「Windows 已保護您的電腦」，按「其他資訊 → 仍要執行」。）
+
+有 Python 的話也可以直接：
+
 ```bash
-python3 live.py            # 打開 http://127.0.0.1:8092，用愛托付帳號登入
+python3 live.py            # 自動打開 http://127.0.0.1:8092，用愛托付帳號登入
 ```
 
 - 只讀取最近 7 天，每次登入只查一次（10 分鐘內重整用快取），照片每張最多抓一次。
@@ -71,3 +76,7 @@ python3 test_sync.py       # 自我檢查
 - 網站沒有登入機制，內容是孩子的照片與紀錄，請只在家用區網使用，不要對外開放。
 - `.env`、`data/`、`site/data/` 都已列入 `.gitignore`。
 - 這是個人用的非官方工具，與愛托付無關。請只存取自己孩子的資料。
+
+## CI/CD
+
+`.github/workflows/ci.yml`：每次推送與 PR 都跑測試、產生示範頁並確認即時模式能啟動；推到 main 時在 Windows 打包 `itofo-live.exe`（Actions 的 artifact）；推送 `v*` tag（例如 `git tag v0.2.0 && git push --tags`）會自動建立 GitHub Release 並附上 exe。

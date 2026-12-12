@@ -1,0 +1,71 @@
+# CI: tests + live-mode smoke test on every push / PR.
+# CD: builds itofo-live.exe (Windows) on main and tags; a v* tag also publishes it as a GitHub Release.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python test_sync.py
+      - name: Compile all scripts
+        run: python -m py_compile *.py
+      - name: Demo builds
+        run: python make_demo.py
+      - name: Live mode serves the login page
+        env:
+          LIVE_NO_BROWSER: "1"
+        run: |
+          python live.py &
+          sleep 2
+          curl -fsS http://127.0.0.1:8092/ | grep -q '即時模式'
+          kill %1
+
+  exe:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    permissions:
+      contents: write  # gh release create on tags
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          pip install pyinstaller==6.22.3
+          pyinstaller --onefile --name itofo-live --add-data "site/index.html:site" live.py
+      - name: Smoke test the exe
+        shell: pwsh
+        env:
+          LIVE_NO_BROWSER: "1"
+        run: |
+          $p = Start-Process dist/itofo-live.exe -PassThru
+          Start-Sleep 8
+          $html = (Invoke-WebRequest http://127.0.0.1:8092/ -UseBasicParsing).Content
+          Stop-Process $p
+          if ($html -notmatch 'ITOFOO_CLIENT_AUTH') { throw "login page missing" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: itofo-live-windows
+          path: dist/itofo-live.exe
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/itofo-live.exe --title "${{ github.ref_name }}" --generate-notes

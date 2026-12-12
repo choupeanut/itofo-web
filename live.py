@@ -7,13 +7,16 @@
   or stopping this program) throws them away. Photos are sent with Cache-Control: no-store.
 - One events query per login (cached 10 min) and each photo fetched at most once, to keep load on itofoo low.
 """
-import html, json, mimetypes, os, secrets, threading, time, urllib.parse
+import html, json, mimetypes, os, secrets, sys, threading, time, urllib.parse, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from itofoo import Itofoo, load_env
 from sync import media_paths, normalize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# packaged exe (PyInstaller): bundled files unpack to sys._MEIPASS; an optional .env sits next to the exe
+RES = getattr(sys, "_MEIPASS", HERE)
+ENV = os.path.join(os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else HERE, ".env")
 DAYS, IDLE, TTL = 7, 30 * 60, 10 * 60
 SESS, LOCK = {}, threading.Lock()  # token -> {"api", "seen", "data", "data_t", "media"}
 
@@ -49,7 +52,7 @@ addEventListener('pagehide',()=>navigator.sendBeacon('logout'))</script>"""
 
 
 def client_auth():
-    return load_env().get("ITOFOO_CLIENT_AUTH") or os.environ.get("ITOFOO_CLIENT_AUTH", "")
+    return load_env(ENV).get("ITOFOO_CLIENT_AUTH") or os.environ.get("ITOFOO_CLIENT_AUTH", "")
 
 
 def build(api):
@@ -109,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         if not s:
             return self.login_page() if path == "/" else self.send(401, b"login required", "text/plain")
         if path == "/":
-            page = open(os.path.join(HERE, "site", "index.html"), encoding="utf-8").read()
+            page = open(os.path.join(RES, "site", "index.html"), encoding="utf-8").read()
             return self.send(200, page.replace("<body>", "<body>" + BANNER, 1).encode())
         try:
             if path == "/data/events.json":
@@ -172,5 +175,12 @@ def reaper():
 if __name__ == "__main__":
     port = int(os.environ.get("LIVE_PORT", "8092"))
     threading.Thread(target=reaper, daemon=True).start()
-    print(f"即時模式：http://127.0.0.1:{port}  （Ctrl+C 結束，記憶體中的資料隨之清除）")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    url = f"http://127.0.0.1:{port}"
+    print(f"即時模式：{url}  （關閉這個視窗或按 Ctrl+C 結束，記憶體中的資料隨之清除）")
+    if os.environ.get("LIVE_NO_BROWSER") != "1":
+        webbrowser.open(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
