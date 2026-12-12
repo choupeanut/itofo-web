@@ -137,7 +137,14 @@ main{min-width:0;padding:8px 0 60px}
 <details style="margin-top:2px"><summary style="cursor:pointer">免責聲明</summary><ol style="margin:4px 0;padding-left:20px">
 <li>即時模式僅讀取一週資料，避免對愛托付 Itofoo 造成伺服器壓力。</li>
 <li>完全不留存任何資料，也不記憶帳號密碼，關閉網頁即清除。</li>
-<li>非官方工具，與愛托付無關。</li></ol></details></div>
+<li>非官方工具，與愛托付無關。</li></ol></details></div><script>(()=>{const f=window.fetch,DAY=864e5,ymd=d=>d.toISOString().slice(0,10);
+function redate(j){const days=[...new Set(j.events.map(e=>e.time.slice(0,10)))].sort().reverse(),t=new Date(),tgt=[];
+  for(let d=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());tgt.length<days.length;d-=DAY)if(new Date(d).getUTCDay()%6)tgt.push(ymd(new Date(d)));
+  const sh={};days.forEach((k,i)=>sh[k]=Date.parse(tgt[i])-Date.parse(k));
+  j.events.forEach(e=>{const s=sh[e.time.slice(0,10)];e.utc+=s/1000;e.time=new Date(Date.parse(e.time+'Z')+s).toISOString().slice(0,19)});
+  j.events=j.events.filter(e=>e.utc*1000<=Date.now());  // today's later records appear as the day goes on
+  j.babies.forEach(b=>b.born=ymd(new Date(Date.parse(b.born)+sh[days[0]])));j.generated=new Date().toISOString();return j}
+window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json()).then(j=>new Response(JSON.stringify(redate(j)))):f(u,o)})()</script>
 <header class="top">
   <img id="photo" alt="寶寶照片" hidden>
   <div><h1 id="name">載入中…</h1><div class="mute" id="meta"></div><div class="mute" id="upd"></div></div>

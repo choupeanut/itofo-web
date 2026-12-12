@@ -11,13 +11,25 @@ OUT = os.path.join(HERE, "docs")
 REPO = "https://github.com/choupeanut/itofo-web"
 rnd = random.Random(7)
 
+# Keeps the demo current without rebuilding: on load, the n-th most recent sample day is moved to the
+# n-th most recent weekday (today included), so records never land on a weekend. Baby's age moves along,
+# and today's records later than now stay hidden until their time.
+REDATE = """<script>(()=>{const f=window.fetch,DAY=864e5,ymd=d=>d.toISOString().slice(0,10);
+function redate(j){const days=[...new Set(j.events.map(e=>e.time.slice(0,10)))].sort().reverse(),t=new Date(),tgt=[];
+  for(let d=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());tgt.length<days.length;d-=DAY)if(new Date(d).getUTCDay()%6)tgt.push(ymd(new Date(d)));
+  const sh={};days.forEach((k,i)=>sh[k]=Date.parse(tgt[i])-Date.parse(k));
+  j.events.forEach(e=>{const s=sh[e.time.slice(0,10)];e.utc+=s/1000;e.time=new Date(Date.parse(e.time+'Z')+s).toISOString().slice(0,19)});
+  j.events=j.events.filter(e=>e.utc*1000<=Date.now());  // today's later records appear as the day goes on
+  j.babies.forEach(b=>b.born=ymd(new Date(Date.parse(b.born)+sh[days[0]])));j.generated=new Date().toISOString();return j}
+window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json()).then(j=>new Response(JSON.stringify(redate(j)))):f(u,o)})()</script>"""
+
 BANNER = f"""<div style="background:#3d5a80;color:#fff;font-size:.85rem;padding:8px 16px;line-height:1.5">
 <b>示範頁面</b>・寶寶、托嬰中心、老師、照片全部是虛構的範例資料。
 想看自己孩子的紀錄：下載 <a href="{REPO}" style="color:#ffd6a5">itofo-web</a> 後在自己電腦執行 <code>python3 live.py</code>，用愛托付帳號登入即可即時讀取最近 7 天。
 <details style="margin-top:2px"><summary style="cursor:pointer">免責聲明</summary><ol style="margin:4px 0;padding-left:20px">
 <li>即時模式僅讀取一週資料，避免對愛托付 Itofoo 造成伺服器壓力。</li>
 <li>完全不留存任何資料，也不記憶帳號密碼，關閉網頁即清除。</li>
-<li>非官方工具，與愛托付無關。</li></ol></details></div>"""
+<li>非官方工具，與愛托付無關。</li></ol></details></div>""" + REDATE
 
 PICS = [("🧸", "#fde2e4", "抱抱熊時間"), ("🎨", "#e2ece9", "手指畫"), ("🧩", "#dfe7fd", "拼圖探索"), ("🎵", "#fff1e6", "音樂律動"),
         ("🌳", "#e9f5db", "戶外散步"), ("🍎", "#ffe5d9", "認識水果"), ("🫧", "#e0fbfc", "吹泡泡"), ("📚", "#f1e8ff", "繪本時間"),
