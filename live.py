@@ -52,7 +52,12 @@ addEventListener('pagehide',()=>navigator.sendBeacon('logout'))</script>"""
 
 
 def client_auth():
-    return load_env(ENV).get("ITOFOO_CLIENT_AUTH") or os.environ.get("ITOFOO_CLIENT_AUTH", "")
+    """.env / environment first; else the copy the release build bundles (client_auth.txt, from a CI secret)."""
+    v = load_env(ENV).get("ITOFOO_CLIENT_AUTH") or os.environ.get("ITOFOO_CLIENT_AUTH", "")
+    f = os.path.join(RES, "client_auth.txt")
+    if not v and os.path.exists(f):
+        v = open(f, encoding="utf-8").read().strip()
+    return v
 
 
 def build(api):

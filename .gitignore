@@ -3,3 +3,4 @@
 site/data/
 *.local.md
 __pycache__/
+client_auth.txt

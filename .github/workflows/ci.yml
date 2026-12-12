@@ -47,9 +47,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build
+        env:
+          CLIENT_AUTH: ${{ secrets.ITOFOO_CLIENT_AUTH }}  # itofoo app's built-in client credential, same for every user
         run: |
+          if (-not $env:CLIENT_AUTH) { throw "secret ITOFOO_CLIENT_AUTH is not set" }
+          Set-Content -NoNewline -Encoding ascii client_auth.txt $env:CLIENT_AUTH
           pip install pyinstaller==6.22.3
-          pyinstaller --onefile --name itofo-live --add-data "site/index.html:site" live.py
+          pyinstaller --onefile --name itofo-live --add-data "site/index.html:site" --add-data "client_auth.txt:." live.py
+          Remove-Item client_auth.txt
       - name: Smoke test the exe
         shell: pwsh
         env:
@@ -59,7 +64,8 @@ jobs:
           Start-Sleep 8
           $html = (Invoke-WebRequest http://127.0.0.1:8092/ -UseBasicParsing).Content
           Stop-Process $p
-          if ($html -notmatch 'ITOFOO_CLIENT_AUTH') { throw "login page missing" }
+          if ($html -notmatch 'name="u"') { throw "login page missing" }
+          if ($html -match 'name="a"') { throw "bundled client auth not picked up" }
       - uses: actions/upload-artifact@v7
         with:
           name: itofo-live-windows

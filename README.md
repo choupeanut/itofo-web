@@ -31,7 +31,7 @@ python3 live.py            # 自動打開 http://127.0.0.1:8092，用愛托付�
 - 帳號密碼只用來登入一次就丟掉；資料只放在這個程式的記憶體，照片以 `no-store` 送出，瀏覽器不留快取。
 - 關閉或重新整理網頁即登出並清除；閒置 30 分鐘或關掉程式也會清除。
 - 只聽 `127.0.0.1`，密碼只在你的電腦和愛托付之間傳送。
-- 沒有 `.env` 也能用：登入頁會多一欄 `ITOFOO_CLIENT_AUTH`（同樣不保存）。
+- Windows exe 已內建 App 驗證字串，只需輸入帳號密碼。從原始碼執行且沒有 `.env` 時，登入頁會多一欄 `ITOFOO_CLIENT_AUTH`（同樣不保存）。
 
 > 為什麼不能直接做成 GitHub Pages 線上登入？愛托付伺服器只允許 `www.itofoo.com` 跨網域呼叫，瀏覽器會擋下其他網站的請求，所以一定要經過你自己電腦上的這個小程式轉送。
 
@@ -69,7 +69,7 @@ python3 serve.py           # 開網站
 python3 test_sync.py       # 自我檢查
 ```
 
-`ITOFOO_CLIENT_AUTH` 是愛托付 App 內建的 client 驗證字串（base64 的 `client_id:secret`），本 repo 不附，請自行從 App 取得。
+`ITOFOO_CLIENT_AUTH` 是愛托付 App 內建的 client 驗證字串（base64 的 `client_id:secret`，每個使用者都一樣）。原始碼不附，Release 的 exe 在打包時由 GitHub Actions Secret 放入；自行執行原始碼請自行從 App 取得。
 
 ## 注意
 
