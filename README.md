@@ -18,7 +18,7 @@
 
 想直接看自己孩子最近一週的紀錄，又不想架同步服務：
 
-**Windows 免安裝：** 到 [Releases](https://github.com/choupeanut/itofo-web/releases/latest) 下載 `itofo-live.exe`，雙擊執行，瀏覽器會自動打開登入頁；關掉黑色視窗就結束並清除。
+**Windows 免安裝：** 到 [Releases](https://github.com/choupeanut/itofo-web/releases/latest) 下載 `itofo-live.exe`，雙擊執行，會出現一個小視窗並自動打開登入頁；小視窗顯示登入狀態，可「開啟網頁」或「登出並清除」，關掉它就結束並清除。
 （exe 沒有數位簽章，Windows 可能跳出「Windows 已保護您的電腦」，按「其他資訊 → 仍要執行」。）
 
 有 Python 的話也可以直接：

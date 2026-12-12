@@ -1,6 +1,6 @@
 """Live mode: log in with your own itofoo account and view the last 7 days. Nothing is written to disk.
 
-    python3 live.py        # then open http://127.0.0.1:8092
+    python3 live.py        # opens a small control window and http://127.0.0.1:8092 (LIVE_NO_GUI=1: console only)
 
 - Listens on 127.0.0.1 only. The password is used once to log in and then dropped.
 - Session, events and photos live in this process's memory only. Closing the page (or 30 min idle,
@@ -177,15 +177,76 @@ def reaper():
                 del SESS[t]
 
 
+def gui(url, srv):
+    """Small control window instead of a console. Closing it stops the server and drops everything."""
+    import tkinter as tk
+    root = tk.Tk()
+    root.title("托育紀錄・即時模式")
+    root.geometry("420x300")
+    root.resizable(False, False)
+    root.configure(bg="#f7f5f2")
+    font = ("Microsoft JhengHei UI", 10) if sys.platform == "win32" else ("Noto Sans CJK TC", 10)
+    big = (font[0], 14, "bold")
+    tk.Frame(root, bg="#e07a5f", height=6).pack(fill="x")
+    tk.Label(root, text="托育紀錄・即時模式", font=big, bg="#f7f5f2", fg="#2b2b2b").pack(pady=(16, 2))
+    status = tk.Label(root, font=font, bg="#f7f5f2", fg="#777")
+    status.pack()
+    link = tk.Label(root, text=url, font=(font[0], 10, "underline"), bg="#f7f5f2", fg="#e07a5f", cursor="hand2")
+    link.pack(pady=(2, 10))
+    link.bind("<Button-1>", lambda e: webbrowser.open(url))
+    row = tk.Frame(root, bg="#f7f5f2")
+    row.pack()
+    btn = dict(font=font, relief="flat", padx=14, pady=6, cursor="hand2", bd=0)
+    tk.Button(row, text="開啟網頁", bg="#e07a5f", fg="#fff", activebackground="#c96a51", activeforeground="#fff",
+              command=lambda: webbrowser.open(url), **btn).pack(side="left", padx=6)
+
+    def logout():
+        with LOCK:
+            SESS.clear()
+        refresh()
+    tk.Button(row, text="登出並清除", bg="#e6e1da", fg="#2b2b2b", activebackground="#d6d0c8",
+              command=logout, **btn).pack(side="left", padx=6)
+    tk.Label(root, font=(font[0], 9), bg="#f7f5f2", fg="#888", justify="left", wraplength=370,
+             text="・僅讀取最近一週資料，避免對愛托付 Itofoo 造成伺服器壓力。\n"
+                  "・完全不留存任何資料，也不記憶帳號密碼；關閉網頁即清除。\n"
+                  "・關閉這個視窗即結束程式，記憶體中的資料隨之清除。\n"
+                  "・非官方工具，與愛托付無關。").pack(padx=20, pady=(16, 0), anchor="w")
+
+    def refresh():
+        with LOCK:
+            n = len(SESS)
+        status.config(text="● 已登入（資料只在記憶體）" if n else "○ 尚未登入，請在網頁登入",
+                      fg="#2e7d32" if n else "#777")
+    def tick():
+        refresh()
+        root.after(2000, tick)
+    root.protocol("WM_DELETE_WINDOW", lambda: (srv.shutdown(), root.destroy()))
+    tick()
+    root.mainloop()
+
+
 if __name__ == "__main__":
+    if sys.stderr is None:  # windowed exe has no console; http.server still writes errors to stderr
+        sys.stderr = sys.stdout = open(os.devnull, "w")
     port = int(os.environ.get("LIVE_PORT", "8092"))
-    threading.Thread(target=reaper, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}"
-    print(f"即時模式：{url}  （關閉這個視窗或按 Ctrl+C 結束，記憶體中的資料隨之清除）")
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError:  # already running (e.g. double-clicked twice): just open the page
+        webbrowser.open(url)
+        sys.exit(0)
+    threading.Thread(target=reaper, daemon=True).start()
     if os.environ.get("LIVE_NO_BROWSER") != "1":
         webbrowser.open(url)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
+        if os.environ.get("LIVE_NO_GUI") == "1":
+            raise RuntimeError("console mode")
+        gui(url, srv)
+    except Exception:  # no tkinter / no display: plain console mode
+        print(f"即時模式：{url}  （按 Ctrl+C 結束，記憶體中的資料隨之清除）")
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            pass

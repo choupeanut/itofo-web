@@ -53,7 +53,7 @@ jobs:
           if (-not $env:CLIENT_AUTH) { throw "secret ITOFOO_CLIENT_AUTH is not set" }
           Set-Content -NoNewline -Encoding ascii client_auth.txt $env:CLIENT_AUTH
           pip install pyinstaller==6.22.3
-          pyinstaller --onefile --name itofo-live --add-data "site/index.html:site" --add-data "client_auth.txt:." live.py
+          pyinstaller --onefile --windowed --name itofo-live --add-data "site/index.html:site" --add-data "client_auth.txt:." live.py
           Remove-Item client_auth.txt
       - name: Smoke test the exe
         shell: pwsh
