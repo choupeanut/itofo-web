@@ -190,7 +190,7 @@ function summary(es){
   return o.length||att||stamp?`<div class="dh">${o.length?`<div class="sum">${o.map(x=>`<span>${x}</span>`).join('')}</div>`:''}${att}${stamp}</div>`:'';
 }
 const isVid=p=>/\.(mp4|mov|webm)$/i.test(p);
-const isPic=p=>/\.(jpe?g|png|gif|webp|heic|mp4|mov|webm)$/i.test(p);
+const isPic=p=>/\.(jpe?g|png|gif|webp|heic|svg|mp4|mov|webm)$/i.test(p);
 // escaped text with URLs as links; itofoo attachments (which need a login) point at the copy sync downloaded
 function linkify(e){return esc(e.text).replace(/https?:\/\/[^\s<]+/g,u=>{
   u=u.replace(/[)\]）。，,.!！]+$/,'');const loc=(e.media||[]).find(m=>m.endsWith('/'+u.split('/').pop()));
@@ -273,7 +273,7 @@ function cal(){const[y,m]=CM.split('-').map(Number),pad=new Date(y,m-1,1).getDay
     h+=es?`<button data-jd="${k}" class="${es.some(e=>e.media?.some(isPic))?'pic':''}${k===S.d?' on':''}" aria-label="${m}月${d}日${pn?`，大便 ${pn} 次`:''}">${d}${pn?`<i class="ps">💩${pn}</i>`:''}</button>`:`<span class="no">${d}</span>`}
   $('#cal').innerHTML=h+'</div>'}
 function pooTotal(){const first=EV.filter(e=>e.type===0).map(day).sort()[0],n=EV.filter(e=>POO.includes(e.type)&&(!first||day(e)>=first)).length;
-  $('#poo').innerHTML=`<div class="stamp" aria-hidden="true"><span>💩</span></div><div>累計便便 <b>${n}</b> 次<div class="mute">${first?`自 ${first.replace(/-/g,'/')} 入園以來`:''}</div></div>`;$('#poo').hidden=false}
+  $('#poo').innerHTML=`<div class="stamp" aria-hidden="true"><span>💩</span></div><div>累計便便 <b>${n}</b> 次<div class="mute">${D.window?D.window:first?`自 ${first.replace(/-/g,'/')} 入園以來`:''}</div></div>`;$('#poo').hidden=false}
 function calClose(){$('#cal').hidden=true;$('#calb').setAttribute('aria-expanded','false')}
 document.addEventListener('pointerdown',e=>{if(!$('#cal').hidden&&!e.target.closest('.lside'))calClose();if(!$('#ntfp').hidden&&!e.target.closest('.ntf')){$('#ntfp').hidden=true;$('#bell').setAttribute('aria-expanded','false')}});
 // bell panel: announcements of the last 3 days, older ones folded below
