@@ -34,8 +34,7 @@ def allowed(ip):
 
 def token(user, pw):
     """Login cookie value; scrypt so that a leaked cookie does not make a weak password easy to guess."""
-    # "itofo" (old spelling) stays here and in the cookie name: changing either logs out every device
-    return hashlib.scrypt(pw.encode(), salt=b"itofo-web:" + user.encode(), n=2**14, r=8, p=1, dklen=32).hex()
+    return hashlib.scrypt(pw.encode(), salt=b"itofoo-web:" + user.encode(), n=2**14, r=8, p=1, dklen=32).hex()
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -46,12 +45,12 @@ class Handler(SimpleHTTPRequestHandler):
     def logged_in(self):
         if not self.tok:
             return True
-        c = [p.strip().partition("=")[2] for p in (self.headers.get("Cookie") or "").split(";") if p.strip().startswith("itofo=")]
+        c = [p.strip().partition("=")[2] for p in (self.headers.get("Cookie") or "").split(";") if p.strip().startswith("itofoo=")]
         return any(hmac.compare_digest(v.encode(), self.tok.encode()) for v in c)
 
     def cookie(self):
         https = self.headers.get("X-Forwarded-Proto") == "https"
-        self.send_header("Set-Cookie", f"itofo={self.tok}; Max-Age={KEEP}; Path=/; HttpOnly; SameSite=Lax" + "; Secure" * https)
+        self.send_header("Set-Cookie", f"itofoo={self.tok}; Max-Age={KEEP}; Path=/; HttpOnly; SameSite=Lax" + "; Secure" * https)
 
     def end_headers(self):  # always revalidate, so a page or data update shows on the next load
         self.send_header("Cache-Control", "no-cache")

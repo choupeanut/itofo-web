@@ -26,7 +26,7 @@ def req(port, method, path, cookie=None, form=None):
 
 port = start("me", "pä ss$1")
 for path in ("/", "/index.html", "/data/events.json", "/data/", "//data/events.json", "/x/../data/events.json"):
-    for cookie in (None, "itofo=", "itofo=" + "0" * 64):
+    for cookie in (None, "itofoo=", "itofoo=" + "0" * 64):
         s, body, ck = req(port, "GET", path, cookie)
         assert "SECRET" not in body and "PAGE" not in body and "events.json" not in body and not ck, (path, cookie, s)
         assert s == (200 if path == "/" else 401), (path, s)
