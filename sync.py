@@ -56,6 +56,20 @@ def _list(v):
     return "、".join(_strs(v))
 
 
+def _items(ev):
+    """需求: "尿布(diaper)" + amount 1 -> "尿布 ×1"."""
+    amt = ev.get("amount") if isinstance(ev.get("amount"), list) else []
+    names = [re.sub(r"\s*\([\x20-\x7e]*\)\s*$", "", s) for s in _strs(ev.get("content"))]
+    return "、".join("%s ×%s" % (n, amt[i]) if i < len(amt) and amt[i] else n for i, n in enumerate(names))
+
+
+def leave_range(ev):
+    """(start, end) utc of a leave record: type 42 has time1/time2, type 30 a two-item time list."""
+    t = [ev.get("time1"), ev.get("time2")] if ev.get("time1") else ev.get("time")
+    u = [x["utc"] for x in t if isinstance(x, dict) and x.get("utc")] if isinstance(t, list) else []
+    return (u[0], max(u)) if u else None
+
+
 def normalize(e):
     """Raw API event -> events.json entry (without media)."""
     ev, t, tm = e.get("event") or {}, e.get("type"), e.get("time") or {}
@@ -77,14 +91,26 @@ def normalize(e):
         d = {"狀況": _list(ev.get("detail"))}
     elif t == 13:
         d = {"情緒": _list(ev.get("emtion"))}
+    elif t == 24:
+        d = {"項目": _items(ev)}
+        ev = {k: v for k, v in ev.items() if k != "content"}  # items are in details; text keeps only a note
+    days = None
+    if t in (30, 42):  # leave: every local date it covers
+        a, b = leave_range(ev) or (tm["utc"], tm["utc"])
+        f = lambda u: datetime.datetime.fromtimestamp(u + off, datetime.timezone.utc)
+        d0, d1 = f(a).date(), f(max(a, b - 1)).date()
+        days = [(d0 + datetime.timedelta(n)).isoformat() for n in range((d1 - d0).days + 1)]
+        d = {"假別": {"sick": "病假"}.get(ev.get("reasonindex"), ""),
+             "期間": "%s – %s" % (f(a).strftime("%m/%d %H:%M"), f(b).strftime("%m/%d %H:%M"))}
     text = extract_text(ev)
     if text in d.values():  # already shown in details
         text = ""
-    return {"id": e["eventid"], "babyid": (e.get("baby") or {}).get("babyid"), "type": t,
-            "label": LABELS.get(t, "其他(%s)" % t),
-            "time": datetime.datetime.fromtimestamp(tm["utc"] + off, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
-            "utc": tm.get("utc"), "author": e.get("username") or "", "isteacher": bool(e.get("isteacher")),
-            "text": text, "details": {k: v for k, v in d.items() if v}}
+    out = {"id": e["eventid"], "babyid": (e.get("baby") or {}).get("babyid"), "type": t,
+           "label": LABELS.get(t, "其他(%s)" % t),
+           "time": datetime.datetime.fromtimestamp(tm["utc"] + off, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+           "utc": tm.get("utc"), "author": e.get("username") or "", "isteacher": bool(e.get("isteacher")),
+           "text": text, "details": {k: v for k, v in d.items() if v}}
+    return dict(out, days=days) if days else out
 
 
 def open_db():

@@ -24,4 +24,6 @@ services:
     environment:
       TZ: Asia/Taipei
       WEB_PORT: ${WEB_PORT:-8091}
+      WEB_USERNAME: ${WEB_USERNAME:-}  # both from .env; empty = no login
+      WEB_PASSWORD: ${WEB_PASSWORD:-}
     command: python serve.py

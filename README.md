@@ -2,17 +2,19 @@
 
 把「愛托付」(itofoo) 托嬰中心 App 裡的寶寶紀錄抓下來，整理成一個好讀的家用網頁。
 
-- 每天以照片牆為主畫面，報告與活動文字放旁邊
+- 每天以照片牆為主畫面（只放「活動」與「報告」的照片），報告與活動文字放旁邊
 - 每日概述：喝奶、尿布、睡眠、體溫，入離園獨立一塊，大便以 💩 印章標示
 - 一條橫式時間軸，點一下看細節
-- 左側月曆直接跳日期；右上角 🔔 顯示近三日公告（附件自動連結／預覽）
+- 左側月曆直接跳日期；請假日蓋紅色「假」印章，滑鼠移過去（手機點一下）顯示原因
+- 上方 🔔 公告、🎒 需求 顯示近三日的內容（公告附件自動連結／預覽）
+- 可設定網站登入，瀏覽器長期記住，不必重複輸入
 - 每 10 分鐘自動同步新資料
 - 選填：照片與影片自動上傳到 [Immich](https://immich.app/)
 
 只用 Python 標準函式庫，沒有任何第三方套件。
 
 **線上示範（虛構範例資料）：https://choupeanut.github.io/itofo-web/**
-（範例日期會在瀏覽器端自動換成最近 5 個上班日，所以每天打開都是「最新」的。）
+（範例日期會在瀏覽器端自動換成最近幾個上班日，所以每天打開都是「最新」的。）
 
 ## 即時模式（不架後端、不存資料）
 
@@ -46,7 +48,7 @@ python3 live.py            # 自動打開 http://127.0.0.1:8092，用愛托付�
 | `itofoo.py` | 最小的 itofoo API client（登入、查寶寶、查事件、下載媒體） |
 | `sync.py` | 增量同步到 SQLite（`data/itofoo.db`），下載照片／附件，輸出 `site/data/events.json` |
 | `immich.py` | 選填，把新照片與影片上傳到 Immich 相簿 |
-| `serve.py` | 靜態網站伺服器，只回應 `192.168.0.0/16` 與本機 |
+| `serve.py` | 靜態網站伺服器，只回應 `192.168.0.0/16` 與本機；設了 `WEB_USERNAME`／`WEB_PASSWORD` 就需要登入 |
 | `site/index.html` | 單頁前端，讀 `site/data/events.json` |
 | `live.py` | 即時模式：登入後讀最近 7 天，全部只在記憶體 |
 | `make_demo.py` | 產生 `docs/` 的 GitHub Pages 示範（虛構資料與圖片） |
@@ -66,14 +68,15 @@ docker compose up -d
 ```bash
 python3 sync.py            # 同步一次
 python3 serve.py           # 開網站
-python3 test_sync.py       # 自我檢查
+python3 test_sync.py && python3 test_serve.py   # 自我檢查
 ```
 
 `ITOFOO_CLIENT_AUTH` 是愛托付 App 內建的 client 驗證字串（base64 的 `client_id:secret`，每個使用者都一樣）。原始碼不附，Release 的 exe 在打包時由 GitHub Actions Secret 放入；自行執行原始碼請自行從 App 取得。
 
 ## 注意
 
-- 網站沒有登入機制，內容是孩子的照片與紀錄，請只在家用區網使用，不要對外開放。
+- 內容是孩子的照片與紀錄，請在 `.env` 設定 `WEB_USERNAME` 與 `WEB_PASSWORD` 啟用登入（沒設定就不需登入）。改完執行 `docker compose up -d`；改密碼會登出所有裝置。
+- 內網限制靠來源 IP 判斷。經過反向代理或虛擬機（例如 Mac 的 Colima）時，所有訪客看起來都是本機，這道限制會失效，務必啟用登入。
 - `.env`、`data/`、`site/data/` 都已列入 `.gitignore`。
 - 這是個人用的非官方工具，與愛托付無關。請只存取自己孩子的資料。
 

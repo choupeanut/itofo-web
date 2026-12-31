@@ -18,7 +18,7 @@ REDATE = """<script>(()=>{const f=window.fetch,DAY=864e5,ymd=d=>d.toISOString().
 function redate(j){const days=[...new Set(j.events.map(e=>e.time.slice(0,10)))].sort().reverse(),t=new Date(),tgt=[];
   for(let d=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());tgt.length<days.length;d-=DAY)if(new Date(d).getUTCDay()%6)tgt.push(ymd(new Date(d)));
   const sh={};days.forEach((k,i)=>sh[k]=Date.parse(tgt[i])-Date.parse(k));
-  j.events.forEach(e=>{const s=sh[e.time.slice(0,10)];e.utc+=s/1000;e.time=new Date(Date.parse(e.time+'Z')+s).toISOString().slice(0,19)});
+  j.events.forEach(e=>{const s=sh[e.time.slice(0,10)];e.utc+=s/1000;e.time=new Date(Date.parse(e.time+'Z')+s).toISOString().slice(0,19);if(e.days)e.days=[e.time.slice(0,10)]});
   j.events=j.events.filter(e=>e.utc*1000<=Date.now());  // today's later records appear as the day goes on
   j.babies.forEach(b=>b.born=ymd(new Date(Date.parse(b.born)+sh[days[0]])));j.generated=new Date().toISOString();return j}
 window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json()).then(j=>new Response(JSON.stringify(redate(j)))):f(u,o)})()</script>"""
@@ -67,7 +67,7 @@ def main():
     today = datetime.datetime.now(tz).date()
     born = today - datetime.timedelta(days=130)
     events, eid = [], 1000
-    labels = {0: "入園", 1: "離園", 4: "喝奶", 11: "尿布", 39: "大便", 14: "睡覺", 29: "體溫", 13: "情緒", 12: "活動", 48: "報告", 32: "公告"}
+    labels = {0: "入園", 1: "離園", 4: "喝奶", 11: "尿布", 39: "大便", 14: "睡覺", 29: "體溫", 13: "情緒", 12: "活動", 48: "報告", 32: "公告", 24: "需求", 30: "請假"}
 
     def add(day, hm, t, details=None, text="", media=(), teacher=True):
         nonlocal eid
@@ -77,8 +77,12 @@ def main():
                        "utc": int(dt.timestamp()), "isteacher": teacher, "author": rnd.choice(TEACHERS) if teacher else "家長",
                        "text": text, "details": details or {}, "media": list(media)})
 
-    days = [today - datetime.timedelta(days=d) for d in range(10) if (today - datetime.timedelta(days=d)).weekday() < 5][:5]
+    days = [today - datetime.timedelta(days=d) for d in range(10) if (today - datetime.timedelta(days=d)).weekday() < 5][:6]
     for n, day in enumerate(days):
+        if n == 2:  # one leave day: a seal on the calendar, no records
+            add(day, (8, 0), 30, text="感冒在家休息", teacher=False)
+            events[-1]["days"] = [day.isoformat()]
+            continue
         add(day, (8, rnd.randint(0, 30)), 0, teacher=False)
         for h in (9, 12, 15) if n == 0 else (9, 12, 15, 17):
             add(day, (h, rnd.choice([0, 10, 20])), 4, {"品項": "配方奶", "奶量": f"{rnd.choice([120, 140, 150, 160])} ml"})
@@ -95,6 +99,8 @@ def main():
         add(day, (13, 20), 48, text=REPORTS[n % len(REPORTS)])
         if n in (0, 3):
             add(day, (8, 50), 32, text=NOTICES[0 if n == 0 else 1])
+        if n in (1, 4):
+            add(day, (9, 50), 24, {"項目": rnd.choice(["尿布 ×1、濕紙巾 ×2", "圍兜 ×3、蓋被 ×1"])})
         if n:
             add(day, (17, rnd.randint(0, 20)), 1, teacher=False)
     events.sort(key=lambda e: (-e["utc"], -e["id"]))

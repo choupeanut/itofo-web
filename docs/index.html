@@ -11,12 +11,13 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
+header.top>div:not(.tr){flex:1 1 0;min-width:0}
 header.top{display:flex;gap:14px;align-items:center;padding:12px 16px;max-width:1500px;margin:auto;flex-wrap:wrap}
 .tr{margin-left:auto;display:flex;gap:8px;align-items:center}
 #q{width:260px;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px}
 .ntf{position:relative}
-#bell{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;white-space:nowrap}
-#bell.has{background:var(--acc);border-color:var(--acc);color:#fff}
+.nb{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;white-space:nowrap}
+.nb.has{background:var(--acc);border-color:var(--acc);color:#fff}
 .bn{background:#fff;color:var(--acc);border-radius:99px;font-size:.75rem;font-weight:700;padding:0 6px;margin-left:6px}
 .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:16;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px #0003;width:min(440px,92vw);max-height:70vh;overflow:auto}
 .pop h3{margin:2px 0 6px;font-size:.95rem}
@@ -44,16 +45,23 @@ nav{border-bottom:1px solid var(--line)}
 .row2{display:flex;gap:8px;margin-top:8px;align-items:center}
 /* jump-to-date calendar: days with records are buttons, a dot marks days with photos */
 #calb{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;white-space:nowrap}
-#cal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+#cal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 #cal[hidden]{display:block} /* always shown in the left column on wide screens */
 @media(max-width:900px){
-  .layout{grid-template-columns:minmax(0,1fr)}
-  .lside{position:relative;padding-top:8px}
-  #calb{display:inline-block}
-  #cal{position:absolute;left:0;top:calc(100% + 4px);z-index:15;width:292px;box-shadow:0 8px 24px #0003}
+  .layout{grid-template-columns:minmax(0,1fr);gap:4px}
+  .lside{position:static;padding-top:8px}
+  .pootot{margin-bottom:0}
+  /* date picker and back-to-top float at the bottom right, so they work from anywhere on the page */
+  #calb,.totop{position:fixed;right:14px;z-index:12;margin:0;box-shadow:0 4px 14px #0004;border-radius:99px}
+  #calb{display:block;bottom:calc(14px + env(safe-area-inset-bottom));height:46px;padding:0 18px}
+  .totop{bottom:calc(70px + env(safe-area-inset-bottom));width:46px;height:46px;padding:0;visibility:hidden}
+  .totop.show{visibility:visible}.totop span{display:none}
+  #cal{position:fixed;right:14px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:15;width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 84px);overflow:auto;box-shadow:0 8px 24px #0005}
   #cal[hidden]{display:none}
-  .totop{position:fixed;right:14px;bottom:14px;width:auto;margin:0;z-index:12;box-shadow:0 4px 14px #0003}
-  .tr{width:100%;margin-left:0}#q{flex:1;width:auto}
+  .tr{width:100%;margin-left:0;position:relative;flex-wrap:wrap}
+  .ntf{position:static}.pop{left:0;right:0;width:auto}
+  #q{flex:1 1 130px;width:auto}
+  .more{padding:8px 12px 4px 0}
 }
 .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .ch button{border:0;background:none;width:40px;height:40px;font-size:1.3rem;border-radius:8px}
@@ -66,6 +74,11 @@ nav{border-bottom:1px solid var(--line)}
 .cg button.pic::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 /* mini poop stamp under the day number */
 .ps{font-style:normal;font-size:.62rem;font-weight:800;color:#a0522d;background:#fff4e0;border:1px solid #a0522d;border-radius:99px;padding:0 3px;transform:rotate(-8deg);white-space:nowrap}
+/* leave days look like days off, with a red 假 seal; the reason shows on hover, focus or tap */
+.lvs{font-style:normal;font-size:.66rem;font-weight:800;line-height:1.25;color:#fff;background:#c0392b;border-radius:4px;padding:0 3px;transform:rotate(-8deg);box-shadow:inset 0 0 0 1px #c0392b,inset 0 0 0 1.5px #fff9}
+.cg button.lv{background:none;color:var(--mute);font-weight:400;cursor:help}
+.cg button:not(.lv)>.lvs{position:absolute;top:1px;left:1px}
+.lvt{position:absolute;left:10px;right:10px;z-index:1;background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:.85rem;line-height:1.45;pointer-events:none}
 /* cumulative poop counter above the calendar */
 .pootot{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}
 .pootot .stamp{width:52px;height:52px;margin:0}.pootot .stamp span{font-size:1.4rem}
@@ -74,6 +87,7 @@ nav{border-bottom:1px solid var(--line)}
 .cg .no{color:var(--mute);opacity:.45}
 .row2 input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
 main{min-width:0;padding:8px 0 60px}
+@media(max-width:900px){main{padding-bottom:130px}.tip{scroll-margin-bottom:126px}} /* clear of the floating buttons */
 .day{position:sticky;top:0;z-index:3;background:var(--bg);margin:0;padding:12px 0 6px;font-size:1.05rem}
 .more>summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:4px 2px 10px}
 .sum{display:flex;flex-wrap:wrap;gap:6px 16px;background:var(--sum);border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:8px}
@@ -114,7 +128,9 @@ main{min-width:0;padding:8px 0 60px}
 .ph button:first-child{grid-column:span 2;grid-row:span 2}
 .ph img,.ph video{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
 .ph .vid{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:.7rem;border-radius:4px;padding:0 4px}
-@media(max-width:600px){.ph{grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100cqw - 8px)/3)}}
+@media(max-width:600px){.ph{grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100cqw - 8px)/3)}#photo{width:52px;height:52px}
+  /* stats on their own row, then attendance and stamp side by side */
+  .dh .sum{flex:1 0 100%}.att{flex:1;flex-direction:row;justify-content:space-around;align-items:center}.dh .stamp{width:54px;height:54px}.dh .stamp span{font-size:1.35rem}}
 .note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:.9rem}
 .note h3{margin:0 0 2px;font-size:.9rem}
 .tl{display:flex;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}
@@ -141,7 +157,7 @@ main{min-width:0;padding:8px 0 60px}
 function redate(j){const days=[...new Set(j.events.map(e=>e.time.slice(0,10)))].sort().reverse(),t=new Date(),tgt=[];
   for(let d=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());tgt.length<days.length;d-=DAY)if(new Date(d).getUTCDay()%6)tgt.push(ymd(new Date(d)));
   const sh={};days.forEach((k,i)=>sh[k]=Date.parse(tgt[i])-Date.parse(k));
-  j.events.forEach(e=>{const s=sh[e.time.slice(0,10)];e.utc+=s/1000;e.time=new Date(Date.parse(e.time+'Z')+s).toISOString().slice(0,19)});
+  j.events.forEach(e=>{const s=sh[e.time.slice(0,10)];e.utc+=s/1000;e.time=new Date(Date.parse(e.time+'Z')+s).toISOString().slice(0,19);if(e.days)e.days=[e.time.slice(0,10)]});
   j.events=j.events.filter(e=>e.utc*1000<=Date.now());  // today's later records appear as the day goes on
   j.babies.forEach(b=>b.born=ymd(new Date(Date.parse(b.born)+sh[days[0]])));j.generated=new Date().toISOString();return j}
 window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json()).then(j=>new Response(JSON.stringify(redate(j)))):f(u,o)})()</script>
@@ -149,7 +165,8 @@ window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json
   <img id="photo" alt="寶寶照片" hidden>
   <div><h1 id="name">載入中…</h1><div class="mute" id="meta"></div><div class="mute" id="upd"></div></div>
   <div class="tr">
-    <div class="ntf"><button id="bell" aria-expanded="false" aria-controls="ntfp">🔔 公告<span id="bn" class="bn" hidden></span></button><div id="ntfp" class="pop" role="dialog" aria-label="公告" hidden></div></div>
+    <div class="ntf" id="ann"><button class="nb" aria-expanded="false">🔔 公告<span class="bn" hidden></span></button><div class="pop" role="dialog" aria-label="公告" hidden></div></div>
+    <div class="ntf" id="need"><button class="nb" aria-expanded="false">🎒 需求<span class="bn" hidden></span></button><div class="pop" role="dialog" aria-label="需求" hidden></div></div>
     <input type="search" id="q" placeholder="搜尋內容…" aria-label="搜尋">
   </div>
 </header>
@@ -158,7 +175,7 @@ window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json
     <div id="poo" class="pootot" hidden></div>
     <button id="calb" aria-expanded="false" aria-controls="cal">📅 跳到日期</button>
     <div id="cal" role="group" aria-label="選擇日期" hidden></div>
-    <button id="totop" class="totop">⬆ 回到最上方</button>
+    <button id="totop" class="totop" aria-label="回到最上方">⬆<span> 回到最上方</span></button>
   </aside>
   <main id="main"><div class="msg">載入中…</div></main>
 </div>
@@ -171,11 +188,15 @@ window.fetch=(u,o)=>String(u).endsWith('data/events.json')?f(u,o).then(r=>r.json
 <script>
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const META={0:['🏫','#4caf50'],1:['🏠','#4caf50'],4:['🍼','#42a5f5'],11:['🧷','#ffb300'],10:['💩','#8d6e63'],39:['💩','#8d6e63'],14:['😴','#7e57c2'],15:['🌞','#7e57c2'],29:['🌡️','#ef5350'],28:['📷','#ec407a'],34:['🎬','#ec407a'],12:['🎨','#26a69a'],48:['📋','#e07a5f'],32:['📢','#78909c'],27:['📝','#78909c'],7:['🥣','#ff7043'],8:['🍚','#ff7043'],9:['🍲','#ff7043'],46:['🍪','#ff7043'],33:['🍪','#ff7043'],6:['🥄','#ff7043'],5:['💧','#42a5f5'],19:['💊','#ab47bc'],30:['🗓️','#78909c'],42:['🗓️','#78909c']};
+const META={0:['🏫','#4caf50'],1:['🏠','#4caf50'],4:['🍼','#42a5f5'],11:['🧷','#ffb300'],10:['💩','#8d6e63'],39:['💩','#8d6e63'],14:['😴','#7e57c2'],15:['🌞','#7e57c2'],29:['🌡️','#ef5350'],28:['📷','#ec407a'],34:['🎬','#ec407a'],12:['🎨','#26a69a'],48:['📋','#e07a5f'],32:['📢','#78909c'],24:['🎒','#78909c'],27:['📝','#78909c'],7:['🥣','#ff7043'],8:['🍚','#ff7043'],9:['🍲','#ff7043'],46:['🍪','#ff7043'],33:['🍪','#ff7043'],6:['🥄','#ff7043'],5:['💧','#42a5f5'],19:['💊','#ab47bc'],30:['🗓️','#78909c'],42:['🗓️','#78909c']};
 const meta=t=>META[t]||['🔹','#999'];
 const POO=[10,39];            // poop event types
-const ANN=32;                 // announcements: bell panel at the top right, not in the daily timeline
-const SIDE=[48,12];          // report, activity: one each per day, shown beside the rows
+const TOP={ann:[32,'公告'],need:[24,'需求']}; // panels at the top right, not in the daily timeline
+const LEAVE=[30,42];         // leave records (teacher's and parent's): a seal on the calendar
+const SIDE=[48,12];          // report, activity: text beside the photos, and the only source of photos
+const leave=new Map(), came=new Set(); // date -> leave reason, dates with an arrival
+// belongs in the daily view? A leave record does only if the child came that day anyway (partial leave)
+const inDay=e=>e.type!==32&&e.type!==24&&!(LEAVE.includes(e.type)&&!came.has(day(e)));
 const WD='日一二三四五六';
 let S={q:'',d:'',e:0}, CM='', D, EV=[], byDay=new Map(), io;
 
@@ -186,6 +207,8 @@ function set(o,keep){Object.assign(S,o);writeHash();render(keep)}
 
 // ---- helpers
 const day=e=>e.time.slice(0,10);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const latest=()=>[...byDay.keys()][0]||ymd(new Date());
 const dayTitle=k=>{const[y,m,d]=k.split('-').map(Number);return `${m}月${d}日（週${WD[new Date(y,m-1,d).getDay()]}）`};
 const num=s=>parseFloat(String(s).match(/-?\d+(\.\d+)?/)?.[0]);
 const hm=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分`;
@@ -214,7 +237,7 @@ const textBlock=e=>{const L=e.text.length>140||e.text.split('\n').length>4;retur
 
 // ---- filtering
 function filtered(){const q=S.q.trim().toLowerCase();
-  return EV.filter(e=>(!q||(e.label+' '+e.text+' '+Object.entries(e.details||{}).flat().join(' ')).toLowerCase().includes(q)))}
+  return EV.filter(e=>q?(e.label+' '+e.text+' '+Object.entries(e.details||{}).flat().join(' ')).toLowerCase().includes(q):inDay(e))}
 
 // ---- rendering
 // short text under a tick
@@ -224,13 +247,16 @@ function brief(e){const d=e.details||{},ok=v=>v&&v!=='正常';switch(e.type){
   case 11:return'尿布'+(ok(d['狀況'])?'・'+d['狀況']:'');case 10:case 39:return'大便'+(ok(d['狀態'])?'・'+d['狀態']:'')}
   return e.label}
 const tick=e=>{const[em,c]=meta(e.type);return`<button class="tk" id="e${e.id}" data-tk="${e.id}" style="--c:${c}" aria-expanded="false" title="${esc(e.label+' '+brief(e))}"><span class="tm">${e.time.slice(11,16)}</span><span class="ic">${em}</span><span class="br">${esc(brief(e))}</span></button>`};
-const tipHtml=e=>`<b>${e.time.slice(11,16)} ${meta(e.type)[0]} ${esc(e.label)}</b>${Object.keys(e.details||{}).length?`<div class="chips">${Object.entries(e.details).map(([k,v])=>`<span>${esc(k)}：${esc(v)}</span>`).join('')}</div>`:''}${e.text?`<div class="txt">${linkify(e)}</div>`:''}<div class="by">${esc(e.author)}${e.isteacher?'<span class="badge">老師</span>':''}</div>`;
+const chips=e=>Object.keys(e.details||{}).length?`<div class="chips">${Object.entries(e.details).map(([k,v])=>`<span>${esc(k)}：${esc(v)}</span>`).join('')}</div>`:'';
+const tipHtml=e=>`<b>${e.time.slice(11,16)} ${meta(e.type)[0]} ${esc(e.label)}</b>${chips(e)}${e.text?`<div class="txt">${linkify(e)}</div>`:''}<div class="by">${esc(e.author)}${e.isteacher?'<span class="badge">老師</span>':''}</div>`;
 // one day: photos (main) + report/activity (secondary) + horizontal timeline
-function dayHtml(k,es){const all=byDay.get(k)||[],pics=dayPics(k),notes=SIDE.flatMap(t=>all.filter(e=>e.type===t&&e.text)),ticks=es.filter(e=>!SIDE.includes(e.type)&&e.type!==ANN).reverse();
+function dayHtml(k,es){const all=byDay.get(k)||[],pics=dayPics(k),ticks=es.filter(e=>!SIDE.includes(e.type)&&inDay(e)).reverse();
+  // a search also finds announcements, needs and leave: those matches show as cards
+  const notes=[...es.filter(e=>!inDay(e)),...SIDE.flatMap(t=>all.filter(e=>e.type===t&&e.text))];
   const ph=pics.length?`<div class="phw"><div class="ph">${pics.map(({m,e},i)=>`<button data-day="${k}" data-i="${i}" aria-label="檢視照片 ${i+1}">${isVid(m)?`<video src="${esc(m)}#t=0.1" preload="metadata" muted></video><span class="vid">影片</span>`:`<img src="${esc(m)}" loading="lazy" alt="${esc(e.label)} ${e.time.slice(11,16)}">`}</button>`).join('')}</div></div>`:'';
-  const nt=notes.length?`<div>${notes.map(e=>{const[em,c]=meta(e.type);return`<div class="note" id="e${e.id}" style="--c:${c}"><h3>${em} ${esc(e.label)} <span class="mute">${e.time.slice(11,16)}・${esc(e.author)}</span></h3>${textBlock(e)}</div>`}).join('')}</div>`:'';
+  const nt=notes.length?`<div>${notes.map(e=>{const[em,c]=meta(e.type);return`<div class="note" id="e${e.id}" style="--c:${c}"><h3>${em} ${esc(e.label)} <span class="mute">${e.time.slice(11,16)}・${esc(e.author)}</span></h3>${chips(e)}${textBlock(e)}</div>`}).join('')}</div>`:'';
   return`<section data-d="${k}"><h2 class="day">${dayTitle(k)}</h2>${summary(all)}${ph||nt?`<div class="dy${ph&&nt?'':' solo'}">${ph}${nt}</div>`:''}${ticks.length?`<div class="tl">${ticks.map(tick).join('')}</div><div class="tip" hidden></div>`:''}</section>`}
-const dayPics=k=>(byDay.get(k)||[]).slice().reverse().flatMap(e=>(e.media||[]).filter(isPic).map(m=>({m,e})));
+const dayPics=k=>(byDay.get(k)||[]).filter(e=>SIDE.includes(e.type)).reverse().flatMap(e=>(e.media||[]).filter(isPic).map(m=>({m,e})));
 
 function render(keep){
   io?.disconnect();
@@ -256,17 +282,20 @@ let LB=[],li=0,opener=null;
 function lbShow(i){li=(i+LB.length)%LB.length;const{m,e}=LB[li];
   $('#lbm').innerHTML=isVid(m)?`<video src="${esc(m)}" controls autoplay></video>`:`<img src="${esc(m)}" alt="${esc(e.label)}">`;
   $('#lbi').innerHTML=`<b>${e.time.slice(0,10)} ${e.time.slice(11,16)}　${esc(e.label)}</b> <span class="mute">${li+1}/${LB.length}</span>`}
-function lbOpen(list,i){opener=document.activeElement;LB=list;$('#lb').classList.add('on');lbShow(i);$('#lb .x').focus()}
-function lbClose(){$('#lb').classList.remove('on');$('#lbm').innerHTML='';opener?.focus()}
+function lbOpen(list,i){opener=document.activeElement;LB=list;$('#lb').classList.add('on');document.body.style.overflow='hidden';history.pushState({lb:1},'');lbShow(i);$('#lb .x').focus()}
+function lbHide(){$('#lb').classList.remove('on');document.body.style.overflow='';$('#lbm').innerHTML='';opener?.focus({preventScroll:true})}
+function lbClose(){if(history.state?.lb)history.back();else lbHide()} // the phone's Back button takes the same path
+addEventListener('popstate',()=>{if($('#lb').classList.contains('on'))lbHide()});
 
 // ---- events
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,a');if(!t)return;
   if(t.dataset.tk){const sec=t.closest('section'),tip=sec.querySelector('.tip'),on=t.getAttribute('aria-expanded')==='true';
     sec.querySelectorAll('.tk').forEach(x=>x.setAttribute('aria-expanded','false'));tip.hidden=on;
-    if(!on){t.setAttribute('aria-expanded','true');tip.innerHTML=tipHtml(EV.find(x=>x.id==t.dataset.tk))}}
-  else if(t.id==='bell'){const o=$('#ntfp').hidden;$('#ntfp').hidden=!o;t.setAttribute('aria-expanded',o)}
+    if(!on){t.setAttribute('aria-expanded','true');tip.innerHTML=tipHtml(EV.find(x=>x.id==t.dataset.tk));tip.scrollIntoView({block:'nearest'})}}
+  else if(t.classList.contains('nb')){const p=t.nextElementSibling,o=p.hidden;popClose();p.hidden=!o;t.setAttribute('aria-expanded',o)}
+  else if(t.classList.contains('lv'))why(t);
   else if(t.id==='totop')scrollTo({top:0,behavior:'smooth'});
-  else if(t.id==='calb'){const o=$('#cal').hidden;$('#cal').hidden=!o;t.setAttribute('aria-expanded',o);if(o){CM=(S.d||[...byDay.keys()][0]).slice(0,7);cal()}}
+  else if(t.id==='calb'){const o=$('#cal').hidden;$('#cal').hidden=!o;t.setAttribute('aria-expanded',o);if(o){CM=(S.d||latest()).slice(0,7);cal()}}
   else if(t.dataset.cm){CM=t.dataset.cm;cal()}
   else if(t.dataset.jd){calClose();set({d:t.dataset.jd,e:0});cal()}
   else if(t.id==='clr')set({q:'',d:''});
@@ -277,41 +306,54 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,a');if(
   else if(t.classList.contains('nx'))lbShow(li+1);
 });
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>set({q:e.target.value,d:''}),250)});
+addEventListener('scroll',()=>$('#totop').classList.toggle('show',scrollY>600),{passive:true});
 // month calendar; only months with records are reachable
 function cal(){const[y,m]=CM.split('-').map(Number),pad=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
-  const ms=[...new Set([...byDay.keys()].map(k=>k.slice(0,7)))].sort(),i=ms.indexOf(CM);
+  const ms=[...new Set([...byDay.keys(),...leave.keys()].map(k=>k.slice(0,7)))].sort(),i=ms.indexOf(CM);
   let h=`<div class="ch"><button data-cm="${ms[i-1]||''}"${i>0?'':' disabled'} aria-label="上個月">‹</button><b>${y} 年 ${m} 月</b><button data-cm="${ms[i+1]||''}"${i>=0&&i<ms.length-1?'':' disabled'} aria-label="下個月">›</button></div><div class="cg">${[...WD].map(w=>`<span class="cw">${w}</span>`).join('')}${'<span></span>'.repeat(pad)}`;
   for(let d=1;d<=n;d++){const k=`${CM}-${String(d).padStart(2,'0')}`,es=byDay.get(k);
     const pn=es?es.filter(e=>POO.includes(e.type)).length:0;
-    h+=es?`<button data-jd="${k}" class="${es.some(e=>e.media?.some(isPic))?'pic':''}${k===S.d?' on':''}" aria-label="${m}月${d}日${pn?`，大便 ${pn} 次`:''}">${d}${pn?`<i class="ps">💩${pn}</i>`:''}</button>`:`<span class="no">${d}</span>`}
-  $('#cal').innerHTML=h+'</div>'}
+    const lv=leave.get(k),at=lv?` data-why="${esc(`${m}/${d} 請假・${lv}`)}"`:'',al=`aria-label="${m}月${d}日${pn?`，大便 ${pn} 次`:''}${lv?`，請假：${esc(lv)}`:''}"`,seal=lv?'<i class="lvs">假</i>':'';
+    h+=es?`<button data-jd="${k}"${at} class="${dayPics(k).length?'pic':''}${k===S.d?' on':''}" ${al}>${d}${pn?`<i class="ps">💩${pn}</i>`:''}${seal}</button>`
+      :lv?`<button class="lv"${at} ${al}>${d}${seal}</button>`:`<span class="no">${d}</span>`}
+  $('#cal').innerHTML=h+'</div><div class="lvt" role="tooltip" hidden></div>'}
+// leave reason under the hovered / focused / tapped day
+function why(b){const t=$('#cal .lvt');if(!t)return;t.hidden=!b;if(b){t.textContent=b.dataset.why;t.style.top=b.offsetTop+b.offsetHeight+4+'px'}}
+for(const[on,off]of[['pointerover','pointerout'],['focusin','focusout']]){
+  $('#cal').addEventListener(on,e=>{const b=e.target.closest('[data-why]');if(b)why(b)});
+  $('#cal').addEventListener(off,e=>{if(e.target.closest('[data-why]'))why()})}
 function pooTotal(){const first=EV.filter(e=>e.type===0).map(day).sort()[0],n=EV.filter(e=>POO.includes(e.type)&&(!first||day(e)>=first)).length;
   $('#poo').innerHTML=`<div class="stamp" aria-hidden="true"><span>💩</span></div><div>累計便便 <b>${n}</b> 次<div class="mute">${D.window?D.window:first?`自 ${first.replace(/-/g,'/')} 入園以來`:''}</div></div>`;$('#poo').hidden=false}
 function calClose(){$('#cal').hidden=true;$('#calb').setAttribute('aria-expanded','false')}
-document.addEventListener('pointerdown',e=>{if(!$('#cal').hidden&&!e.target.closest('.lside'))calClose();if(!$('#ntfp').hidden&&!e.target.closest('.ntf')){$('#ntfp').hidden=true;$('#bell').setAttribute('aria-expanded','false')}});
-// bell panel: announcements of the last 3 days, older ones folded below
-function notices(){const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,cut=ymd(new Date(Date.now()-2*864e5));
-  const all=EV.filter(e=>e.type===ANN),rec=all.filter(e=>day(e)>=cut),old=all.filter(e=>day(e)<cut);
-  const item=e=>`<details class="an"><summary><span class="mute">${e.time.slice(5,10).replace('-','/')} ${e.time.slice(11,16)}</span> ${esc((e.text.split('\n').find(Boolean)||e.label).slice(0,40))}</summary><div class="txt">${linkify(e)}</div></details>`;
-  $('#ntfp').innerHTML=`<h3>近三日公告</h3>${rec.length?rec.map(item).join(''):'<div class="mute">近三日沒有公告。</div>'}${old.length?`<details class="old"><summary>更早的公告（${old.length}）</summary>${old.map(item).join('')}</details>`:''}`;
-  $('#bn').textContent=rec.length;$('#bn').hidden=!rec.length;$('#bell').classList.toggle('has',rec.length>0)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ntfp').hidden){$('#ntfp').hidden=true;$('#bell').focus();return}if(e.key==='Escape'&&!$('#cal').hidden){calClose();$('#calb').focus();return}if(!$('#lb').classList.contains('on'))return;
+document.addEventListener('pointerdown',e=>{if(!$('#cal').hidden&&!e.target.closest('.lside'))calClose();if(!e.target.closest('.ntf'))popClose();if(!e.target.closest('.lv'))why()});
+function popClose(){document.querySelectorAll('.pop').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')})}
+// 公告 / 需求 panels: the last 3 days, older ones folded below
+function notices(){const cut=ymd(new Date(Date.now()-2*864e5));for(const[id,[type,name]]of Object.entries(TOP)){
+  const all=EV.filter(e=>e.type===type),rec=all.filter(e=>day(e)>=cut),old=all.filter(e=>day(e)<cut);
+  const when=e=>`<span class="mute">${e.time.slice(5,10).replace('-','/')} ${e.time.slice(11,16)}</span>`;
+  const item=e=>e.details['項目']?`<div class="an">${when(e)} ${esc(e.details['項目'])}${e.text?`<div class="txt">${linkify(e)}</div>`:''}</div>`:`<details class="an"><summary>${when(e)} ${esc((e.text.split('\n').find(l=>l.trim()&&!/^親愛的|好[：:，,！!～~]*$/.test(l.trim()))||e.text||e.label).slice(0,40))}</summary><div class="txt">${linkify(e)}</div></details>`;
+  $(`#${id} .pop`).innerHTML=`<h3>近三日${name}</h3>${rec.length?rec.map(item).join(''):`<div class="mute">近三日沒有${name}。</div>`}${old.length?`<details class="old"><summary>更早的${name}（${old.length}）</summary>${old.map(item).join('')}</details>`:''}`;
+  const n=$(`#${id} .bn`);n.textContent=rec.length;n.hidden=!rec.length;$(`#${id} .nb`).classList.toggle('has',rec.length>0)}}
+document.addEventListener('keydown',e=>{const pop=$('.pop:not([hidden])');if(e.key==='Escape'&&pop){popClose();pop.previousElementSibling.focus();return}if(e.key==='Escape'&&!$('#cal').hidden){calClose();$('#calb').focus();return}if(!$('#lb').classList.contains('on'))return;
   if(e.key==='Escape')lbClose();else if(e.key==='ArrowLeft')lbShow(li-1);else if(e.key==='ArrowRight')lbShow(li+1);
   else if(e.key==='Tab'){const f=[...$('#lb').querySelectorAll('button,a')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 let sx=0;$('#lb').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
-$('#lb').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)lbShow(li+(dx<0?1:-1))});
+$('#lb').addEventListener('touchend',e=>{if((window.visualViewport?.scale||1)>1.01||e.touches.length)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)lbShow(li+(dx<0?1:-1))});
 addEventListener('hashchange',()=>{readHash();render()});
 
 // ---- boot
 fetch('data/events.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   D=j;EV=(j.events||[]).slice().sort((a,b)=>b.utc-a.utc);
-  EV.forEach(e=>{const k=day(e);(byDay.get(k)||byDay.set(k,[]).get(k)).push(e)});
+  EV.filter(e=>e.type===0).forEach(e=>came.add(day(e)));
+  const lv={};EV.filter(e=>LEAVE.includes(e.type)).forEach(e=>(e.days||[day(e)]).forEach(k=>{const r=lv[k]??=[new Set,new Set];if(e.details?.['假別'])r[0].add(e.details['假別']);if(e.text)r[1].add(e.text)}));
+  for(const k in lv)leave.set(k,lv[k].map(s=>[...s].filter((x,i,a)=>!a.some(y=>y!==x&&y.includes(x))).join('、')).filter(Boolean).join('：')||'未填原因');
+  EV.filter(inDay).forEach(e=>{const k=day(e);(byDay.get(k)||byDay.set(k,[]).get(k)).push(e)});
   const b=(j.babies||[])[0]||{};document.title=(b.name||'寶貝')+'的托育紀錄';
   $('#name').textContent=b.name||'寶貝';
   $('#meta').textContent=[b.school,b.class,b.born&&age(b.born)].filter(Boolean).join('・');
   if(b.photo){$('#photo').src=b.photo;$('#photo').alt=b.name+'的照片';$('#photo').hidden=false}
   $('#upd').textContent=j.generated?'最後更新 '+new Date(j.generated).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  readHash();render();notices();pooTotal();CM=(S.d||[...byDay.keys()][0]).slice(0,7);cal();
+  readHash();render();notices();pooTotal();CM=(S.d||latest()).slice(0,7);cal();
 }).catch(()=>{$('#name').textContent='無法載入';main.innerHTML='<div class="msg">讀不到 data/events.json。<br>尚未同步，請先執行 sync.py</div>'});
 </script>
 </body>

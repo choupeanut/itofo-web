@@ -24,4 +24,13 @@ assert media_paths({"photo": ["loadimg/1/9/a.jpg"], "attachments": [{"src": "itp
     ["loadimg/1/9/a.jpg", "itpdocimage/x/b.png", "loadimg/1/9/c.jpg"]
 # announcement attachments arrive as full URLs inside the text
 assert media_paths({"content": "請看 https://service.itofoo.com/dldocument/document-outer/1/2/x.pdf\n謝謝"}) == ["dldocument/document-outer/1/2/x.pdf"]
+# needs: quantities, English names dropped
+n = ev(24, {"content": ["尿布墊(Reusable Underpad)", "奶粉"], "amount": [2]})
+assert n["details"] == {"項目": "尿布墊 ×2、奶粉"} and n["text"] == "" and "days" not in n, n
+# leave: 01/02 08:00 - 01/03 17:00 covers two days; both record types carry the range
+R = [{"utc": 1767312000}, {"utc": 1767430800}]
+n = ev(42, {"time1": R[0], "time2": R[1], "reasonindex": "sick", "detail": "感冒"})
+assert n["days"] == ["2026-01-02", "2026-01-03"] and n["text"] == "感冒" and n["details"]["假別"] == "病假", n
+assert ev(30, {"time": R, "note": "發燒"})["days"] == n["days"]
+assert ev(30, {"note": "x"})["days"] == ["2026-01-02"]
 print("ok")

@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit tests
-        run: python test_sync.py
+        run: python test_sync.py && python test_serve.py
       - name: Compile all scripts
         run: python -m py_compile *.py
       - name: Demo builds
