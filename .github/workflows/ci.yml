@@ -1,5 +1,5 @@
 # CI: tests + live-mode smoke test on every push / PR.
-# CD: builds itofo-live.exe (Windows) on main and tags; a v* tag also publishes it as a GitHub Release.
+# CD: builds itofoo-live.exe (Windows) on main and tags; a v* tag also publishes it as a GitHub Release.
 name: CI/CD
 
 on:
@@ -53,14 +53,14 @@ jobs:
           if (-not $env:CLIENT_AUTH) { throw "secret ITOFOO_CLIENT_AUTH is not set" }
           Set-Content -NoNewline -Encoding ascii client_auth.txt $env:CLIENT_AUTH
           pip install pyinstaller==6.22.3
-          pyinstaller --onefile --windowed --name itofo-live --add-data "site/index.html:site" --add-data "client_auth.txt:." live.py
+          pyinstaller --onefile --windowed --name itofoo-live --add-data "site/index.html:site" --add-data "client_auth.txt:." live.py
           Remove-Item client_auth.txt
       - name: Smoke test the exe
         shell: pwsh
         env:
           LIVE_NO_BROWSER: "1"
         run: |
-          $p = Start-Process dist/itofo-live.exe -PassThru
+          $p = Start-Process dist/itofoo-live.exe -PassThru
           Start-Sleep 8
           $html = (Invoke-WebRequest http://127.0.0.1:8092/ -UseBasicParsing).Content
           Stop-Process $p
@@ -68,10 +68,10 @@ jobs:
           if ($html -match 'name="a"') { throw "bundled client auth not picked up" }
       - uses: actions/upload-artifact@v7
         with:
-          name: itofo-live-windows
-          path: dist/itofo-live.exe
+          name: itofoo-live-windows
+          path: dist/itofoo-live.exe
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/itofo-live.exe --title "${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" dist/itofoo-live.exe --title "${{ github.ref_name }}" --generate-notes

@@ -1,4 +1,4 @@
-# itofo-web
+# itofoo-web
 
 把「愛托付」(itofoo) 托嬰中心 App 裡的寶寶紀錄抓下來，整理成一個好讀的家用網頁。
 
@@ -13,14 +13,14 @@
 
 只用 Python 標準函式庫，沒有任何第三方套件。
 
-**線上示範（虛構範例資料）：https://choupeanut.github.io/itofo-web/**
+**線上示範（虛構範例資料）：https://choupeanut.github.io/itofoo-web/**
 （範例日期會在瀏覽器端自動換成最近幾個上班日，所以每天打開都是「最新」的。）
 
 ## 即時模式（不架後端、不存資料）
 
 想直接看自己孩子最近一週的紀錄，又不想架同步服務：
 
-**Windows 免安裝：** 到 [Releases](https://github.com/choupeanut/itofo-web/releases/latest) 下載 `itofo-live.exe`，雙擊執行，會出現一個小視窗並自動打開登入頁；小視窗顯示登入狀態，可「開啟網頁」或「登出並清除」，關掉它就結束並清除。
+**Windows 免安裝：** 到 [Releases](https://github.com/choupeanut/itofoo-web/releases/latest) 下載 `itofoo-live.exe`，雙擊執行，會出現一個小視窗並自動打開登入頁；小視窗顯示登入狀態，可「開啟網頁」或「登出並清除」，關掉它就結束並清除。
 （exe 沒有數位簽章，Windows 可能跳出「Windows 已保護您的電腦」，按「其他資訊 → 仍要執行」。）
 
 有 Python 的話也可以直接：
@@ -82,4 +82,4 @@ python3 test_sync.py && python3 test_serve.py   # 自我檢查
 
 ## CI/CD
 
-`.github/workflows/ci.yml`：每次推送與 PR 都跑測試、產生示範頁並確認即時模式能啟動；推到 main 時在 Windows 打包 `itofo-live.exe`（Actions 的 artifact）；推送 `v*` tag（例如 `git tag v0.2.0 && git push --tags`）會自動建立 GitHub Release 並附上 exe。
+`.github/workflows/ci.yml`：每次推送與 PR 都跑測試、產生示範頁並確認即時模式能啟動；推到 main 時在 Windows 打包 `itofoo-live.exe`（Actions 的 artifact）；推送 `v*` tag（例如 `git tag v0.2.0 && git push --tags`）會自動建立 GitHub Release 並附上 exe。

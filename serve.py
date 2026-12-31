@@ -34,6 +34,7 @@ def allowed(ip):
 
 def token(user, pw):
     """Login cookie value; scrypt so that a leaked cookie does not make a weak password easy to guess."""
+    # "itofo" (old spelling) stays here and in the cookie name: changing either logs out every device
     return hashlib.scrypt(pw.encode(), salt=b"itofo-web:" + user.encode(), n=2**14, r=8, p=1, dklen=32).hex()
 
 
